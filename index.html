@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17251f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mon Bar">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Mon Bar à Cocktails</title>
+<style>
+:root{--bg:#f6f3ed;--card:#fffdf9;--ink:#202a25;--muted:#69746d;--green:#234b3b;--gold:#c58c43;--line:#e7e1d7;--pink:#a84e5b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:linear-gradient(135deg,#17251f,#315944);color:white;padding:28px 20px 24px;border-radius:0 0 25px 25px}
+header .eyebrow{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#d9c29c}h1{font-family:Georgia,serif;font-size:30px;font-weight:500;margin:8px 0}header p{margin:0;color:#e3e9e3;font-size:14px}
+main{max-width:760px;margin:auto;padding:18px 15px 100px}.stats{display:flex;gap:10px;margin-top:-3px}.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;flex:1;text-align:center}.stat strong{display:block;font-size:22px;color:var(--green)}.stat span{font-size:11px;color:var(--muted)}
+nav{display:flex;gap:7px;overflow:auto;padding:16px 0 12px;position:sticky;top:0;background:var(--bg);z-index:5}
+nav button,.filter button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:10px 14px;white-space:nowrap;font-size:13px}
+nav button.active,.filter button.active{background:var(--green);color:white;border-color:var(--green)}
+h2{font-family:Georgia,serif;font-size:24px;font-weight:500;margin:14px 0 5px}.sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:15px;margin:12px 0}
+input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:white;font-size:15px;color:var(--ink)}
+button.primary{background:var(--green);color:white;border:0;border-radius:11px;padding:12px 15px;font-weight:600}
+button.ghost{background:#f4f0e8;color:var(--green);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.row{display:flex;gap:8px;align-items:center}.row>*{min-width:0}.row input{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.chip{display:flex;align-items:center;gap:6px;background:#edf2ed;color:#294a3a;padding:7px 10px;border-radius:99px;font-size:12px}.chip button{border:0;background:none;color:#6b756d;font-size:16px;padding:0}
+.recipe{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:15px;margin:11px 0}.recipe h3{font-family:Georgia,serif;font-weight:500;font-size:20px;margin:0}.meta{font-size:11px;color:var(--muted);margin:6px 0 10px}.recipe p{font-size:13px;line-height:1.5;margin:7px 0}.recipe .actions{display:flex;justify-content:space-between;align-items:center;margin-top:12px}.heart{border:0;background:none;font-size:22px;color:var(--pink)}.tag{display:inline-block;background:#f2eadc;color:#78552d;border-radius:99px;padding:4px 8px;font-size:11px}
+.filter{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.empty{color:var(--muted);font-size:14px;padding:18px;text-align:center}.hidden{display:none!important}.section{display:none}.section.active{display:block}.note{font-size:12px;color:var(--muted);line-height:1.5}
+footer{text-align:center;color:var(--muted);font-size:11px;margin:30px 0}
+@media(min-width:600px){header{padding-left:max(20px,calc((100vw - 720px)/2));padding-right:max(20px,calc((100vw - 720px)/2))}}
+</style>
+</head>
+<body>
+<header><div class="eyebrow">Votre carnet de recettes</div><h1>Mon Bar à Cocktails</h1><p>Composez, découvrez et gardez vos cocktails préférés.</p></header>
+<main>
+<div class="stats"><div class="stat"><strong id="countIngredients">0</strong><span>INGRÉDIENTS</span></div><div class="stat"><strong id="countRecipes">0</strong><span>RECETTES POSSIBLES</span></div><div class="stat"><strong id="countFav">0</strong><span>FAVORIS</span></div></div>
+<nav>
+<button class="active" data-tab="discover">Découvrir</button><button data-tab="inventory">Mon bar</button><button data-tab="favorites">Favoris</button>
+</nav>
+<section id="discover" class="section active">
+<h2>Que peut-on préparer ?</h2><p class="sub">Les recettes sont filtrées selon les ingrédients de votre inventaire.</p>
+<div class="panel">
+<label for="search">Rechercher un ingrédient ou un cocktail</label><input id="search" placeholder="Ex. gin, clémentine, Spritz…">
+<div class="filter"><button class="active" data-kind="all">Tout</button><button data-kind="alc">Avec alcool</button><button data-kind="sans">Sans alcool</button></div>
+<label for="ingredientFilter">Filtrer par ingrédient principal</label><select id="ingredientFilter"><option value="">Tous les ingrédients</option></select>
+</div>
+<div id="recipes"></div>
+</section>
+<section id="inventory" class="section">
+<h2>Mon inventaire</h2><p class="sub">Ajoutez ou retirez les ingrédients disponibles chez vous. Les changements sont enregistrés sur cet appareil.</p>
+<div class="panel"><div class="row"><input id="newIngredient" placeholder="Ajouter un ingrédient…"><button class="primary" id="addIngredient">Ajouter</button></div><div class="chips" id="inventoryChips"></div></div>
+<div class="note">Astuce : ajoutez aussi les ingrédients courants (sucre, miel, menthe, concombre, jus, glaçons…) pour élargir les possibilités.</div>
+</section>
+<section id="favorites" class="section"><h2>Mes favoris</h2><p class="sub">Vos recettes enregistrées.</p><div id="favoriteRecipes"></div></section>
+<footer>Mon Bar à Cocktails · Inventaire conservé localement sur cet appareil.</footer>
+</main>
+<script>
+const initial = ["Gin","Vodka","Rhum blanc","Rhum ambré","Limoncello","Crème de pêche","Crème d’ananas","Crème de cassis","Sirop de vanille","Sirop de sureau","Liqueur de sureau","Triple sec","Curaçao bleu","Avèze","Liqueur verte d’Avèze","Pineau des Charentes","Crémant","Prosecco","Champagne","Porto","Martini blanc","Baileys","Vieille prune","Ratafia de champagne","Cidre","Calvados","Cognac","Armagnac","Citron vert","Citron jaune","Jus de clémentine","Jus d’orange","Aperol","Whisky","Jack Daniel’s Green Apple","Liqueur de châtaigne","Pontarlier anis","Birlou","Liqueur de poire","Amaretto","Ricard","Fruit de la passion","Tonic","Eau gazeuse","Limonade"];
+const recipes = [
+["Gin Tonic","Gin","alc",["gin","tonic"],"5 cl de gin · 10 cl de tonic · glaçons · citron (facultatif)","Remplir un verre de glaçons. Verser le gin, compléter avec le tonic et remuer délicatement."],
+["Gin sureau pétillant","Gin","alc",["gin","sirop de sureau","eau gazeuse","citron vert"],"4 cl de gin · 2 cl de sirop de sureau · 8 cl d’eau gazeuse · citron vert","Verser le gin et le sirop sur des glaçons. Ajouter le jus de citron puis l’eau gazeuse."],
+["Cassis Gin Fizz","Gin","alc",["gin","crème de cassis","eau gazeuse","citron jaune"],"4 cl de gin · 1,5 cl de crème de cassis · 8 cl d’eau gazeuse · citron","Mélanger gin, cassis et un trait de citron sur glace. Compléter d’eau gazeuse."],
+["Pêche Spritz","Apéritif","alc",["crème de pêche","prosecco","eau gazeuse"],"3 cl de crème de pêche · 8 cl de Prosecco · 3 cl d’eau gazeuse","Verser sur des glaçons, compléter avec le Prosecco puis l’eau gazeuse."],
+["Sureau Spritz","Apéritif","alc",["liqueur de sureau","prosecco","eau gazeuse"],"3 cl de liqueur de sureau · 8 cl de Prosecco · 3 cl d’eau gazeuse","Verser sur glace et mélanger doucement."],
+["Limoncello pétillant","Limoncello","alc",["limoncello","eau gazeuse","citron jaune"],"5 cl de limoncello · 10 cl d’eau gazeuse · citron jaune","Verser le limoncello sur des glaçons, ajouter le citron puis l’eau gazeuse."],
+["Clémentine au rhum","Rhum","alc",["rhum blanc","jus de clémentine","citron vert","eau gazeuse"],"5 cl de rhum blanc · 8 cl de jus de clémentine · 1 cl de citron vert · eau gazeuse","Shaker rhum, jus et citron avec de la glace. Verser et allonger d’eau gazeuse."],
+["Rhum ambré vanille","Rhum","alc",["rhum ambré","sirop de vanille","citron jaune"],"5 cl de rhum ambré · 1 cl de sirop de vanille · 2 cl de citron jaune","Shaker avec des glaçons et servir dans un verre rempli de glace."],
+["Passion Curaçao","Fruité","alc",["vodka","curaçao bleu","fruit de la passion","citron vert"],"4 cl de vodka · 1 cl de curaçao bleu · pulpe de passion · 1 cl de citron vert","Shaker tous les ingrédients avec des glaçons. Filtrer dans un verre frais."],
+["Amaretto Sour","Amaretto","alc",["amaretto","citron jaune"],"5 cl d’amaretto · 2,5 cl de jus de citron jaune · 1 cl de sirop de vanille (facultatif)","Shaker vigoureusement avec des glaçons. Servir sur glace."],
+["Pineau tonic","Pineau","alc",["pineau des charentes","tonic","citron jaune"],"6 cl de pineau · 8 cl de tonic · citron jaune","Verser sur des glaçons et compléter de tonic."],
+["Aperol Spritz","Spritz","alc",["aperol","prosecco","eau gazeuse"],"6 cl d’Aperol · 9 cl de Prosecco · un trait d’eau gazeuse","Remplir un grand verre de glaçons, verser l’Aperol, le Prosecco puis l’eau gazeuse."],
+["Apple Tonic","Pomme","alc",["jack daniel’s green apple","tonic","citron vert"],"4 cl de Jack Daniel’s Green Apple · 10 cl de tonic · citron vert","Verser sur glace, compléter de tonic et ajouter un trait de citron vert."],
+["Poire pétillante","Poire","alc",["liqueur de poire","crémant"],"4 cl de liqueur de poire · 9 cl de crémant","Verser la liqueur dans une flûte fraîche et compléter doucement de crémant."],
+["Birlou des vergers","Birlou","alc",["birlou","cidre"],"4 cl de Birlou · 10 cl de cidre","Verser le Birlou dans un verre et compléter de cidre bien frais."],
+["Clémentine fizz sans alcool","Agrumes","sans",["jus de clémentine","citron vert","eau gazeuse"],"10 cl de jus de clémentine · 1 cl de citron vert · 6 cl d’eau gazeuse","Verser les jus sur des glaçons et compléter d’eau gazeuse."],
+["Passion limonade","Passion","sans",["fruit de la passion","limonade","citron vert"],"Pulpe d’un fruit de la passion · 12 cl de limonade · 1 cl de citron vert","Déposer la pulpe dans un verre, ajouter le citron et la limonade sur glace."],
+["Vanille orange pétillante","Orange","sans",["jus d’orange","sirop de vanille","eau gazeuse"],"10 cl de jus d’orange · 1 cl de sirop de vanille · 5 cl d’eau gazeuse","Mélanger le jus et le sirop sur glace, puis ajouter l’eau gazeuse."]
+];
+let inventory = JSON.parse(localStorage.getItem("bar_inventory") || "null") || initial;
+let favorites = JSON.parse(localStorage.getItem("bar_favorites") || "[]");
+let kind = "all";
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’']/g,"'");
+const has = name => inventory.some(x=>norm(x)===norm(name));
+function save(){localStorage.setItem("bar_inventory",JSON.stringify(inventory));localStorage.setItem("bar_favorites",JSON.stringify(favorites));render();}
+function possible(r){return r[3].every(x=>has(x));}
+function render(){
+ document.getElementById("countIngredients").textContent=inventory.length;
+ document.getElementById("countRecipes").textContent=recipes.filter(possible).length;
+ document.getElementById("countFav").textContent=favorites.length;
+ document.getElementById("inventoryChips").innerHTML=inventory.slice().sort((a,b)=>a.localeCompare(b,'fr')).map(x=>`<span class="chip">${escapeHtml(x)} <button aria-label="Retirer ${escapeHtml(x)}" data-remove="${escapeHtml(x)}">×</button></span>`).join("");
+ document.getElementById("ingredientFilter").innerHTML='<option value="">Tous les ingrédients</option>'+[...new Set(recipes.map(r=>r[1]))].map(x=>`<option>${escapeHtml(x)}</option>`).join("");
+ renderRecipes();
+ document.getElementById("favoriteRecipes").innerHTML=recipes.filter(r=>favorites.includes(r[0])).map(card).join("")||'<div class="empty">Aucun favori pour le moment. Touchez le cœur d’une recette pour la garder.</div>';
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function card(r){let ok=possible(r), missing=r[3].filter(x=>!has(x));return `<article class="recipe"><div style="display:flex;justify-content:space-between;gap:10px"><h3>${escapeHtml(r[0])}</h3><button class="heart" data-fav="${escapeHtml(r[0])}" aria-label="Favori">${favorites.includes(r[0])?'♥':'♡'}</button></div><div class="meta"><span class="tag">${r[2]==='sans'?'Sans alcool':'Avec alcool'}</span> · ${escapeHtml(r[1])} · ${ok?'Disponible avec votre inventaire':'Ingrédient(s) manquant(s)'}</div><p><b>Dosages</b> — ${escapeHtml(r[4])}</p><p><b>Préparation</b> — ${escapeHtml(r[5])}</p>${!ok?`<p style="color:#9a6332"><b>À ajouter :</b> ${missing.map(escapeHtml).join(", ")}</p>`:''}</article>`}
+function renderRecipes(){
+ let q=norm(document.getElementById("search").value), f=document.getElementById("ingredientFilter").value;
+ let list=recipes.filter(r=>(kind==='all'||r[2]===kind)&&(!f||r[1]===f)&&(!q||norm(r.join(" ")).includes(q)));
+ list.sort((a,b)=>(possible(b)?1:0)-(possible(a)?1:0));
+ document.getElementById("recipes").innerHTML=list.map(card).join("")||'<div class="empty">Aucune recette ne correspond à cette recherche.</div>';
+}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".section").forEach(x=>x.classList.toggle("active",x.id===b.dataset.tab));}));
+document.querySelectorAll(".filter button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".filter button").forEach(x=>x.classList.toggle("active",x===b));kind=b.dataset.kind;renderRecipes();}));
+document.getElementById("search").addEventListener("input",renderRecipes);
+document.getElementById("ingredientFilter").addEventListener("change",renderRecipes);
+document.getElementById("addIngredient").addEventListener("click",()=>{let el=document.getElementById("newIngredient"),v=el.value.trim();if(v&&!has(v)){inventory.push(v);save();}el.value="";});
+document.getElementById("newIngredient").addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("addIngredient").click();});
+document.addEventListener("click",e=>{let rem=e.target.closest("[data-remove]");if(rem){inventory=inventory.filter(x=>norm(x)!==norm(rem.dataset.remove));save();}let fav=e.target.closest("[data-fav]");if(fav){let n=fav.dataset.fav;favorites=favorites.includes(n)?favorites.filter(x=>x!==n):[...favorites,n];save();}});
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
